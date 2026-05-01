@@ -1,0 +1,205 @@
+{
+  "name": "localpilot-vscode",
+  "displayName": "LocalPilot — Local AI Code Assistant",
+  "description": "Privacy-first AI code assistant powered by CodeLlama. Runs 100% locally. No code leaves your machine.",
+  "version": "1.0.0",
+  "publisher": "localpilot",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Machine Learning",
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "AI",
+    "code completion",
+    "copilot",
+    "local AI",
+    "CodeLlama",
+    "privacy"
+  ],
+  "icon": "assets/icon.png",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "localpilot.explain",
+        "title": "LocalPilot: Explain Selection",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "localpilot.generateTests",
+        "title": "LocalPilot: Generate Tests",
+        "icon": "$(beaker)"
+      },
+      {
+        "command": "localpilot.refactor",
+        "title": "LocalPilot: Refactor with Instruction",
+        "icon": "$(tools)"
+      },
+      {
+        "command": "localpilot.reindex",
+        "title": "LocalPilot: Re-index Workspace",
+        "icon": "$(database)"
+      },
+      {
+        "command": "localpilot.openChat",
+        "title": "LocalPilot: Open Chat Panel",
+        "icon": "$(comment-unresolved)"
+      },
+      {
+        "command": "localpilot.toggle",
+        "title": "LocalPilot: Toggle Completions On/Off",
+        "icon": "$(circle-large-outline)"
+      },
+      {
+        "command": "localpilot.fix",
+        "title": "LocalPilot: Fix Bug",
+        "icon": "$(debug-alt)"
+      },
+      {
+        "command": "localpilot.docstring",
+        "title": "LocalPilot: Generate Docstring",
+        "icon": "$(book)"
+      },
+      {
+        "command": "localpilot.review",
+        "title": "LocalPilot: Code Review",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "localpilot.commitMessage",
+        "title": "LocalPilot: Generate Commit Message",
+        "icon": "$(git-commit)"
+      },
+      {
+        "command": "localpilot.addTypes",
+        "title": "LocalPilot: Add Type Hints",
+        "icon": "$(symbol-variable)"
+      },
+      {
+        "command": "localpilot.findIssues",
+        "title": "LocalPilot: Find Issues",
+        "icon": "$(search)"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        { "command": "localpilot.explain",       "when": "editorHasSelection", "group": "localpilot@1" },
+        { "command": "localpilot.generateTests",  "when": "editorHasSelection", "group": "localpilot@2" },
+        { "command": "localpilot.refactor",       "when": "editorHasSelection", "group": "localpilot@3" },
+        { "command": "localpilot.fix",            "when": "editorHasSelection", "group": "localpilot@4" },
+        { "command": "localpilot.addTypes",       "when": "editorHasSelection", "group": "localpilot@5" },
+        { "command": "localpilot.docstring",      "when": "editorHasSelection", "group": "localpilot@6" },
+        { "command": "localpilot.findIssues",     "when": "editorHasSelection", "group": "localpilot@7" },
+        { "command": "localpilot.review",         "when": "editorHasSelection", "group": "localpilot@8" },
+        { "command": "localpilot.commitMessage",  "when": "resourceScheme == 'file'", "group": "localpilot@9" }
+      ],
+      "editor/title": [
+        {
+          "command": "localpilot.openChat",
+          "group": "navigation"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "localpilot.explain",
+        "key": "ctrl+shift+e",
+        "mac": "cmd+shift+e",
+        "when": "editorHasSelection"
+      },
+      {
+        "command": "localpilot.generateTests",
+        "key": "ctrl+shift+t",
+        "mac": "cmd+shift+t",
+        "when": "editorHasSelection"
+      },
+      {
+        "command": "localpilot.refactor",
+        "key": "ctrl+shift+r",
+        "mac": "cmd+shift+r",
+        "when": "editorHasSelection"
+      }
+    ],
+    "configuration": {
+      "title": "LocalPilot",
+      "properties": {
+        "localpilot.serverUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:8765",
+          "description": "URL of the LocalPilot API server."
+        },
+        "localpilot.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable or disable LocalPilot inline completions."
+        },
+        "localpilot.debounceMs": {
+          "type": "number",
+          "default": 400,
+          "description": "Debounce delay in milliseconds before triggering completion."
+        },
+        "localpilot.enabledLanguages": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["python", "javascript", "typescript", "go", "rust"],
+          "description": "Languages for which inline completions are enabled."
+        },
+        "localpilot.maxCompletionTokens": {
+          "type": "number",
+          "default": 256,
+          "description": "Maximum number of tokens for code completions."
+        },
+        "localpilot.showStatusBar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show LocalPilot status in the status bar."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "localpilot",
+          "title": "LocalPilot",
+          "icon": "$(robot)"
+        }
+      ]
+    },
+    "views": {
+      "localpilot": [
+        {
+          "type": "webview",
+          "id": "localpilot.chatView",
+          "name": "AI Chat"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile",
+    "test": "node ./out/test/runTest.js",
+    "lint": "eslint src --ext ts",
+    "package": "npx @vscode/vsce package"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/node": "^20.x",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "eslint": "^8.57.0",
+    "typescript": "^5.4.0",
+    "@vscode/test-electron": "^2.3.0",
+    "@vscode/vsce": "^2.26.0"
+  }
+}
